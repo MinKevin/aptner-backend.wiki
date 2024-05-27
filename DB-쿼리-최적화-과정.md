@@ -59,7 +59,7 @@ Hibernate:
 
 ### 테스트 내용
  - 환경: MYSQL Workbench
- - Column = dtype[size=6], visible[boolean], deleted[boolean], created_at[date], title[String] 인 Table에 100개의 랜덤 데이터 생성
+ - Column = dtype[size=6], visible[boolean], deleted[boolean], created_at[date], title[String] 인 Table에 100만개의 랜덤 데이터 생성
 ![image](https://github.com/fastcampus-711/backend/assets/58409670/5333737a-646a-4151-86de-5ee40f937da3)
 
 #### 최종 목표를
@@ -72,7 +72,7 @@ Page<T> findByDtypeAndVisibleAndTitleContainingIgnoreCase
 #### 따라서 기준이 되는 시작 구문은 아래와 같다.
 
 ``` Java
-List<T> findAll(String keyword)
+List<T> findAll()
 ```
 
 현재 실험을 진행하고 있는 Entity에 아래와 같은 설정이 되어있기 때문에 기본적으로 deleted 컬럼에 대한 index 여부에 따른 조회 속도를 먼저 살펴보자. 
@@ -188,7 +188,7 @@ Page<T> findByDtypeAndVisibleAndTitleContainingIgnoreCase(String dtype, boolean 
 ![image](https://github.com/fastcampus-711/backend/assets/58409670/fd8fa583-8e08-40e7-a0df-d85669a9cda0)
 
 #### Index를 설정한 경우 
-**index 순서: dtype, visible, deleted, created_at; (평균: Duration: 약2.5초, fetch: 0초)
+**index 순서: dtype, visible, deleted, created_at; (평균: Duration: 약2.5초, fetch: 0초)**
 ![image](https://github.com/fastcampus-711/backend/assets/58409670/1e40b410-5337-4c6d-b91f-25a910fe6c33) 
  - 3Character 초과의 String에 대해서는 Turbo Boyer-Moore Algorithm을 사용하기 때문에 Duration 기간안에 문자열을 가져오는 Fetch 시간이 숨어 있을 것으로 추정
  - 플래너가 인덱스를 통해서 순차 탐색 위치를 찾아서 이득을 보는 시간보다
@@ -196,7 +196,8 @@ Page<T> findByDtypeAndVisibleAndTitleContainingIgnoreCase(String dtype, boolean 
 
 위 결과를 토대로 index를 다방면으로 섞어서 조합해본 걸과
 숨어있는 Fetch Time까지 고려한 **최소의 Duration Time일 때의 Index 순서는 아래**와 같다.
-**index 순서: dtype, visible, deleted; (평균: Duration: 약1.3초, fetch: 0초)
+
+**index 순서: dtype, visible, deleted; (평균: Duration: 약1.3초, fetch: 0초)**
 ![image](https://github.com/fastcampus-711/backend/assets/58409670/e60b3d2e-68e3-430f-9ec9-6c08d6040199)
 
 #### 지금까지 100만개의 Dummy Data 기반, Index 순서와 Duration, Fetch Time의 상관관계를 알아봤다.
