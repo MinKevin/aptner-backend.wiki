@@ -206,3 +206,24 @@ Page<T> findByDtypeAndVisibleAndTitleContainingIgnoreCase(String dtype, boolean 
  - Order By 대상 Column의 경우 Index 최후순위에 배치해야 한다.
 
 ### 최선의 Index 지정 방식은 알았다. 이제 Join이 5번 진행됐을 때 앞서 찾은 최선의 환경에서의 조회 속도를 확인해보자.
+
+#### 먼저 Join을 하지 않고 아래 SQL문을 확인
+![image](https://github.com/MinKevin/aptner-backend/assets/58409670/4b90bce8-bbfc-41e4-8b0e-96af0a80b1a5)
+
+#### 결과
+![image](https://github.com/MinKevin/aptner-backend/assets/58409670/f41f7be8-f8db-4899-a0a8-4b1d4cd7dffc)
+
+
+#### 5회 JOIN을 진행한 아래 SQL문을 확인
+![image](https://github.com/MinKevin/aptner-backend/assets/58409670/07a7ba8e-d514-40b9-b355-db1a3e588f39)
+
+#### 결과
+![image](https://github.com/MinKevin/aptner-backend/assets/58409670/e7a9997f-8b5a-44b0-b57c-9964a9430a75)
+
+#### 결론
+ - JOIN 횟수에 상관없이 Duration Time에 큰 차이는 확인할 수 없었다.
+
+#### 최종 결론
+ - 최초에 설계 상 모든 SELECT 문이 JOIN을 5회씩 진행하는 것이 큰 문제일거라 생각했는데
+   생각보다 JOIN과 성능에는 큰 상관 관계는 존재하지 않았다.
+ - 적절한 Indexing만 진행하더라도 눈에 띄는 성능 향상이 가능하다.
